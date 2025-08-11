@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+
+{% block title %}{{ page_title|default:"Все посты" }}{% endblock title %}
+
+{% block page_title %}
+    {{ page_title|default:"Все посты" }}
+{% endblock page_title %}
+
+{% block page_subtitle %}
+    Обзор всех публикаций на платформе ClarityFeed. Откройте для себя новые идеи и истории.
+{% endblock page_subtitle %}
+
+{% block content %}
+{# The container-xl and page-header are handled by base.html via page_title and page_subtitle blocks #}
+
+    {% if posts %}
+        <div class="row row-cols-1 row-cols-md-2 g-4"> {# Adjust row-cols-lg-3 for three columns on large screens if preferred #}
+            {% for post in posts %}
+                <div class="col">
+                    {% include "partials/_post_card.html" with post=post %}
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="alert alert-info d-flex align-items-center mt-4" role="alert">
+            <i class="bi bi-collection flex-shrink-0 me-3 fs-4"></i>
+            <div>
+                На данный момент здесь нет ни одного поста.
+            </div>
+        </div>
+        {% if request.user.is_authenticated %}
+            <div class="text-center mt-4 py-3">
+                <p class="lead mb-3">Почему бы не поделиться своими мыслями?</p>
+                <a href="{% url 'blog:post_create' %}" class="btn btn-lg btn-primary">
+                    <i class="bi bi-plus-circle-fill me-2"></i>Создать первый пост
+                </a>
+            </div>
+        {% else %}
+             <div class="text-center mt-4 py-3">
+                <p class="text-muted">Загляните позже или <a href="{% url 'blog:register' %}" class="fw-medium">зарегистрируйтесь</a>, чтобы начать публиковать!</p>
+            </div>
+        {% endif %}
+    {% endif %}
+
+    {% if posts and page_obj.has_other_pages %}
+        <div class="mt-5">
+            {% include "partials/_pagination.html" %}
+        </div>
+    {% endif %}
+{% endblock content %}

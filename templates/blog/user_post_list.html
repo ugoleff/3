@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+
+{% block title %}Посты пользователя {{ profile_user.username }}{% endblock title %}
+
+{% block page_title %}
+    Посты пользователя: {{ profile_user.username }}
+{% endblock page_title %}
+
+{% block page_subtitle %}
+    {% if profile_user.first_name or profile_user.last_name %}
+        {{ profile_user.first_name }} {{ profile_user.last_name }}
+    {% else %}
+        Обзор всех публикаций от {{ profile_user.username }}.
+    {% endif %}
+{% endblock page_subtitle %}
+
+{% block content %}
+{# The container-xl and page-header are handled by base.html via page_title and page_subtitle blocks #}
+
+    <div class="d-flex justify-content-end mb-4">
+        {% if user.is_authenticated and user != profile_user %}
+            <form method="post" action="{% if is_subscribed %}{% url 'blog:unsubscribe' profile_user.username %}{% else %}{% url 'blog:subscribe' profile_user.username %}{% endif %}" class="d-inline">
+                {% csrf_token %}
+                <button type="submit" class="btn {% if is_subscribed %}btn-outline-danger{% else %}btn-primary{% endif %} btn-md">
+                    {% if is_subscribed %}
+                        <i class="bi bi-person-dash-fill me-1"></i> Отписаться
+                    {% else %}
+                        <i class="bi bi-person-plus-fill me-1"></i> Подписаться
+                    {% endif %}
+                </button>
+            </form>
+        {% elif user == profile_user %}
+            <span class="badge fs-6 rounded-pill py-2 px-3" style="background-color: var(--color-accent-secondary); color: var(--color-text-on-accent); font-weight: 500;">
+                <i class="bi bi-check-circle-fill me-1"></i>Это ваш профиль
+            </span>
+        {% endif %}
+    </div>
+
+    {% if posts %}
+        <div class="row row-cols-1 row-cols-md-2 g-4"> {# Adjust row-cols-lg-3 for three columns on large screens if preferred #}
+            {% for post in posts %}
+                <div class="col">
+                    {% include "partials/_post_card.html" with post=post %}
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="alert alert-info d-flex align-items-center mt-4" role="alert">
+            <i class="bi bi-person-badge flex-shrink-0 me-3 fs-4"></i>
+            <div>
+                У пользователя <strong>{{ profile_user.username }}</strong> пока нет публичных постов.
+                {% if user.is_authenticated and user != profile_user and not is_subscribed %}
+                    <br>Подпишитесь, чтобы получать уведомления о новых публикациях.
+                {% endif %}
+            </div>
+        </div>
+    {% endif %}
+
+    {% if posts and page_obj.has_other_pages %}
+        <div class="mt-5">
+            {% include "partials/_pagination.html" %}
+        </div>
+    {% endif %}
+{% endblock content %}

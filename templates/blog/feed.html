@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+
+{% block title %}Моя лента{% endblock title %}
+{% block page_title %}Моя лента{% endblock page_title %}
+{% block page_subtitle %}Здесь отображаются посты от авторов, на которых вы подписаны.{% endblock page_subtitle %}
+
+{% block content %}
+{# The container-xl and page-header are handled by base.html via page_title and page_subtitle blocks #}
+
+    {% if posts %}
+        <div class="row row-cols-1 row-cols-md-2 g-4"> {# Adjust row-cols-lg-3 if you prefer 3 columns on large screens #}
+            {% for post in posts %}
+                <div class="col">
+                    {% include "partials/_post_card.html" with post=post %}
+                </div>
+            {% endfor %}
+        </div>
+    {% elif no_feed_message %}
+        <div class="alert alert-info d-flex align-items-center mt-4" role="alert">
+            <i class="bi bi-info-circle-fill flex-shrink-0 me-3"></i>
+            <div>
+                {{ no_feed_message }}
+                <br>
+                Перейдите на <a href="{% url 'blog:post_list' %}" class="alert-link fw-medium">главную страницу</a>, чтобы найти интересных авторов.
+            </div>
+        </div>
+    {% else %}
+         <div class="alert alert-info d-flex align-items-center mt-4" role="alert">
+            <i class="bi bi-journals flex-shrink-0 me-3"></i>
+            <div>
+                В вашей ленте пока нет постов. Подпишитесь на авторов, чтобы видеть их публикации здесь.
+            </div>
+        </div>
+        <div class="text-center mt-4">
+            <a href="{% url 'blog:post_list' %}" class="btn btn-primary btn-lg">
+                <i class="bi bi-search me-2"></i>Найти авторов
+            </a>
+        </div>
+    {% endif %}
+
+    {% if posts and page_obj.has_other_pages %}
+        <div class="mt-5">
+            {% include "partials/_pagination.html" %}
+        </div>
+    {% endif %}
+{% endblock content %}

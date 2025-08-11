@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}ClarityFeed{% endblock title %}{% if page_title %} - {{ page_title }}{% endif %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    {% block extra_head %}{% endblock extra_head %}
+    <style>
+        :root {
+            --font-primary: 'Inter', sans-serif;
+
+            --color-bg-primary: #FFFFFF;
+            --color-bg-secondary: #F8F9FA;
+            --color-bg-tertiary: #F0F2F5;
+            
+            --color-text-primary: #212529;
+            --color-text-secondary: #495057;
+            --color-text-muted: #6C757D;
+            --color-text-on-accent: #FFFFFF;
+
+            --color-accent-primary: #007AFF;
+            --color-accent-primary-hover: #0056b3;
+            --color-accent-secondary: #17A2B8;
+            --color-border: #DEE2E6;
+            --color-border-light: #E9ECEF;
+            --color-shadow-light: rgba(0, 0, 0, 0.05);
+            --color-shadow-medium: rgba(0, 0, 0, 0.1);
+
+            --animation-speed-fast: 0.2s;
+            --animation-speed-medium: 0.3s;
+            --animation-function: ease-in-out;
+
+            --navbar-height: 70px;
+            --border-radius-sm: 0.25rem;
+            --border-radius-md: 0.5rem;
+            --border-radius-lg: 0.75rem;
+        }
+
+        html {
+            scroll-behavior: smooth;
+            font-size: 16px;
+        }
+
+        body {
+            font-family: var(--font-primary);
+            background-color: var(--color-bg-primary);
+            color: var(--color-text-primary);
+            padding-top: var(--navbar-height);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        .main-content-area {
+            flex: 1;
+            padding-top: 2rem;
+            padding-bottom: 3rem;
+        }
+        
+        .container-xl {
+            animation: contentFadeIn var(--animation-speed-medium) var(--animation-function) forwards;
+        }
+        @keyframes contentFadeIn {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .navbar {
+            background-color: var(--color-bg-primary);
+            height: var(--navbar-height);
+            box-shadow: 0 1px 3px var(--color-shadow-light);
+            transition: box-shadow var(--animation-speed-medium) var(--animation-function);
+            padding: 0 1rem;
+        }
+        .navbar.scrolled {
+            box-shadow: 0 2px 8px var(--color-shadow-medium);
+        }
+
+        .navbar-brand {
+            font-weight: 700;
+            font-size: 1.75rem;
+            color: var(--color-accent-primary) !important;
+            letter-spacing: -0.5px;
+            display: flex;
+            align-items: center;
+        }
+        .navbar-brand .bi-feather {
+            margin-right: 0.5rem;
+            font-size: 1.5rem;
+            vertical-align: -2px;
+        }
+
+        .navbar-toggler {
+            border: 1px solid var(--color-border);
+            padding: 0.35rem 0.65rem;
+        }
+        .navbar-toggler:focus {
+            box-shadow: 0 0 0 0.2rem rgba(var(--bs-primary-rgb), 0.25);
+        }
+        .navbar-toggler-icon {
+            background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3e%3cpath stroke='rgba(33, 37, 41, 0.7)' stroke-linecap='round' stroke-miterlimit='10' stroke-width='2' d='M4 7h22M4 15h22M4 23h22'/%3e%3c/svg%3e");
+        }
+
+        .nav-link {
+            color: var(--color-text-secondary) !important;
+            font-weight: 500;
+            padding: 0.6rem 1rem !important;
+            margin: 0 0.15rem;
+            border-radius: var(--border-radius-md);
+            transition: color var(--animation-speed-fast) var(--animation-function), background-color var(--animation-speed-fast) var(--animation-function);
+        }
+        .nav-link:hover, .nav-link.active {
+            color: var(--color-accent-primary) !important;
+            background-color: rgba(0, 122, 255, 0.08);
+        }
+        .nav-link.active {
+            font-weight: 600;
+        }
+        .nav-link .bi {
+            margin-right: 0.4rem;
+            vertical-align: -1px;
+        }
+
+        .dropdown-menu {
+            background-color: var(--color-bg-primary);
+            border: 1px solid var(--color-border-light);
+            border-radius: var(--border-radius-md);
+            box-shadow: 0 0.5rem 1.5rem var(--color-shadow-medium);
+            padding: 0.5rem 0;
+            margin-top: 0.5rem !important;
+            animation: dropdownAppear var(--animation-speed-fast) var(--animation-function);
+        }
+        @keyframes dropdownAppear {
+            from { opacity: 0; transform: translateY(-5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .dropdown-item {
+            color: var(--color-text-secondary);
+            padding: 0.6rem 1.2rem;
+            font-weight: 500;
+            transition: background-color var(--animation-speed-fast) var(--animation-function), color var(--animation-speed-fast) var(--animation-function);
+        }
+        .dropdown-item:hover, .dropdown-item:focus {
+            background-color: var(--color-accent-primary);
+            color: var(--color-text-on-accent);
+        }
+        .dropdown-item .bi {
+            margin-right: 0.6rem;
+            width: 1.2em;
+        }
+        .dropdown-divider {
+            border-top: 1px solid var(--color-border-light);
+            margin: 0.5rem 0;
+        }
+
+        .card {
+            background-color: var(--color-bg-primary);
+            border: 1px solid var(--color-border-light);
+            border-radius: var(--border-radius-lg);
+            margin-bottom: 2rem;
+            box-shadow: 0 2px 8px var(--color-shadow-light);
+            transition: transform var(--animation-speed-medium) var(--animation-function), box-shadow var(--animation-speed-medium) var(--animation-function);
+            overflow: hidden;
+        }
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 6px 16px var(--color-shadow-medium);
+        }
+        .card-header {
+            background-color: var(--color-bg-secondary);
+            border-bottom: 1px solid var(--color-border-light);
+            padding: 1rem 1.5rem;
+            font-weight: 600;
+        }
+        .card-title {
+            color: var(--color-accent-primary);
+            font-weight: 600;
+            font-size: 1.5rem;
+            margin-bottom: 0.75rem;
+        }
+        .card-text {
+            color: var(--color-text-secondary);
+            line-height: 1.7;
+        }
+        .card-body {
+            padding: 1.5rem;
+        }
+        .card-footer {
+            background-color: var(--color-bg-secondary);
+            border-top: 1px solid var(--color-border-light);
+            color: var(--color-text-muted);
+            font-size: 0.875rem;
+            padding: 0.75rem 1.5rem;
+        }
+
+        .form-label {
+            color: var(--color-text-secondary);
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+        }
+        .form-control, .form-select {
+            background-color: var(--color-bg-primary);
+            color: var(--color-text-primary);
+            border: 1px solid var(--color-border);
+            border-radius: var(--border-radius-md);
+            padding: 0.65rem 1rem;
+            transition: border-color var(--animation-speed-fast) var(--animation-function), box-shadow var(--animation-speed-fast) var(--animation-function);
+            margin-bottom: 1.25rem;
+        }
+        .form-control::placeholder {
+            color: var(--color-text-muted);
+            opacity: 0.8;
+        }
+        .form-control:focus, .form-select:focus {
+            border-color: var(--color-accent-primary);
+            box-shadow: 0 0 0 0.2rem rgba(0, 122, 255, 0.2);
+            background-color: var(--color-bg-primary);
+            color: var(--color-text-primary);
+        }
+        .form-check-input {
+             border-color: var(--color-border);
+        }
+        .form-check-input:checked {
+            background-color: var(--color-accent-primary);
+            border-color: var(--color-accent-primary);
+        }
+        .form-check-label {
+            color: var(--color-text-secondary);
+        }
+
+        .btn {
+            border-radius: var(--border-radius-md);
+            padding: 0.6rem 1.25rem;
+            font-weight: 500;
+            transition: transform var(--animation-speed-fast) var(--animation-function), box-shadow var(--animation-speed-fast) var(--animation-function), background-color var(--animation-speed-fast) var(--animation-function), border-color var(--animation-speed-fast) var(--animation-function);
+            letter-spacing: 0.2px;
+        }
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 10px var(--color-shadow-light);
+        }
+        .btn-primary {
+            background-color: var(--color-accent-primary);
+            border-color: var(--color-accent-primary);
+            color: var(--color-text-on-accent);
+        }
+        .btn-primary:hover {
+            background-color: var(--color-accent-primary-hover);
+            border-color: var(--color-accent-primary-hover);
+            color: var(--color-text-on-accent);
+        }
+        .btn-outline-primary {
+            color: var(--color-accent-primary);
+            border-color: var(--color-accent-primary);
+        }
+        .btn-outline-primary:hover {
+            background-color: var(--color-accent-primary);
+            border-color: var(--color-accent-primary);
+            color: var(--color-text-on-accent);
+        }
+        .btn-secondary {
+            background-color: var(--color-bg-tertiary);
+            border-color: var(--color-border);
+            color: var(--color-text-secondary);
+        }
+        .btn-secondary:hover {
+            background-color: #DDE1E6;
+            border-color: #CED4DA;
+            color: var(--color-text-primary);
+        }
+        
+        .alert {
+            margin-top: 1.5rem;
+            border-radius: var(--border-radius-md);
+            border-width: 1px;
+            border-style: solid;
+            padding: 1rem 1.25rem;
+            display: flex;
+            align-items: center;
+            box-shadow: 0 3px 10px var(--color-shadow-light);
+            animation: alertFadeIn var(--animation-speed-medium) var(--animation-function);
+        }
+        @keyframes alertFadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .alert .bi {
+            font-size: 1.25rem;
+            margin-right: 0.75rem;
+        }
+        .alert .btn-close {
+            margin-left: auto;
+            padding: 0.75rem;
+        }
+
+        .page-header {
+            background-color: var(--color-bg-secondary);
+            padding: 2.5rem 0;
+            margin-bottom: 2.5rem;
+            text-align: center;
+            border-bottom: 1px solid var(--color-border-light);
+        }
+        .page-header h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--color-text-primary);
+            margin-bottom: 0.25rem;
+        }
+        .page-header p {
+            font-size: 1.1rem;
+            color: var(--color-text-muted);
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .footer {
+            background-color: var(--color-bg-secondary);
+            color: var(--color-text-muted);
+            padding: 2rem 0;
+            margin-top: auto;
+            border-top: 1px solid var(--color-border-light);
+            text-align: center;
+            font-size: 0.9rem;
+        }
+        .footer .bi-heart-fill {
+            color: var(--color-accent-primary);
+        }
+        .footer a {
+            color: var(--color-accent-primary);
+            text-decoration: none;
+            font-weight: 500;
+        }
+        .footer a:hover {
+            color: var(--color-accent-primary-hover);
+            text-decoration: underline;
+        }
+
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: var(--color-bg-tertiary);
+        }
+        ::-webkit-scrollbar-thumb {
+            background-color: #AEB6BF;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background-color: #868E96;
+        }
+
+        .content-placeholder-wrapper {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 40vh;
+            padding: 2rem;
+        }
+        .content-placeholder {
+            text-align: center;
+            color: var(--color-text-muted);
+        }
+        .content-placeholder .bi {
+            font-size: 3.5rem;
+            margin-bottom: 1rem;
+            display: block;
+            color: var(--color-border);
+        }
+         .content-placeholder p {
+            font-size: 1.1rem;
+            color: var(--color-text-secondary);
+         }
+
+        @media (max-width: 991.98px) {
+            .navbar-collapse {
+                background-color: var(--color-bg-primary);
+                padding: 1rem;
+                margin-top: 0.5rem;
+                border-radius: var(--border-radius-md);
+                box-shadow: 0 0.5rem 1rem rgba(0,0,0,0.1);
+            }
+            .navbar-nav .nav-link {
+                padding: 0.75rem 1rem !important;
+            }
+        }
+
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg fixed-top">
+        <div class="container-xl">
+            <a class="navbar-brand" href="{% url 'blog:post_list' %}">
+                <i class="bi bi-feather"></i>ClarityFeed
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                    <li class="nav-item">
+                        <a class="nav-link {% if request.resolver_match.url_name == 'post_list' %}active{% endif %}" href="{% url 'blog:post_list' %}"><i class="bi bi-view-list"></i>Все посты</a>
+                    </li>
+                    {% if user.is_authenticated %}
+                        <li class="nav-item">
+                            <a class="nav-link {% if request.resolver_match.url_name == 'feed' %}active{% endif %}" href="{% url 'blog:feed' %}"><i class="bi bi-journals"></i>Моя лента</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link {% if request.resolver_match.url_name == 'post_create' %}active{% endif %}" href="{% url 'blog:post_create' %}"><i class="bi bi-plus-square"></i>Написать пост</a>
+                        </li>
+                    {% endif %}
+                </ul>
+                <ul class="navbar-nav ms-auto">
+                    {% if user.is_authenticated %}
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" href="#" id="navbarDropdownUser" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                <i class="bi bi-person"></i> {{ user.username }}
+                            </a>
+                            <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="navbarDropdownUser">
+                                <li><a class="dropdown-item" href="{% url 'blog:user_posts' user.username %}"><i class="bi bi-collection"></i>Мои посты</a></li>
+                                <li><a class="dropdown-item" href="{% url 'password_change' %}"><i class="bi bi-key"></i>Сменить пароль</a></li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li>
+                                    <form id="logout-form" method="post" action="{% url 'logout' %}" style="display: none;">
+                                        {% csrf_token %}
+                                    </form>
+                                    <a class="dropdown-item" href="#" onclick="document.getElementById('logout-form').submit(); return false;"><i class="bi bi-box-arrow-right"></i>Выйти</a>
+                                </li>
+                            </ul>
+                        </li>
+                    {% else %}
+                        <li class="nav-item">
+                            <a class="nav-link {% if 'login' in request.path %}active{% endif %}" href="{% url 'login' %}"><i class="bi bi-box-arrow-in-right"></i>Войти</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link {% if 'register' in request.path %}active{% endif %}" href="{% url 'blog:register' %}"><i class="bi bi-person-plus"></i>Регистрация</a>
+                        </li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="main-content-area">
+        {% if page_title and not request.resolver_match.url_name == 'post_list' and not request.resolver_match.url_name == 'feed' and not request.resolver_match.url_name == 'login' and not request.resolver_match.url_name == 'register' %}
+        <header class="page-header">
+            <div class="container-xl">
+                <h1>{{ page_title }}</h1>
+                {% if page_subtitle %}
+                <p>{{ page_subtitle }}</p>
+                {% endif %}
+            </div>
+        </header>
+        {% endif %}
+
+        <main class="container-xl">
+            {% if messages %}
+                <div class="messages-container my-3">
+                    {% for message in messages %}
+                        <div class="alert alert-{% if message.tags %}{{ message.tags }}{% else %}info{% endif %} alert-dismissible fade show" role="alert">
+                            {% if message.tags == 'success' %}<i class="bi bi-check-circle-fill"></i>{% endif %}
+                            {% if message.tags == 'info' %}<i class="bi bi-info-circle-fill"></i>{% endif %}
+                            {% if message.tags == 'warning' %}<i class="bi bi-exclamation-triangle-fill"></i>{% endif %}
+                            {% if message.tags == 'error' or message.tags == 'danger' %}<i class="bi bi-x-octagon-fill"></i>{% endif %}
+                            {{ message }}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+            
+            {% block content %}
+                <div class="content-placeholder-wrapper">
+                    <div class="content-placeholder">
+                        <i class="bi bi-compass"></i>
+                        <p>Содержимое страницы загружается...</p>
+                    </div>
+                </div>
+            {% endblock content %}
+        </main>
+    </div>
+
+    <footer class="footer">
+        <div class="container">
+            <p class="mb-1">© {% now "Y" %} ClarityFeed. Сделано с <i class="bi bi-heart-fill"></i> в мире кода.</p>
+            <p class="mb-0"><a href="#">О проекте</a> • <a href="#">Контакты</a> • <a href="#">Условия использования</a></p>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+    {% block extra_js %}
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            const navbar = document.querySelector('.navbar');
+            if (navbar) {
+                window.addEventListener('scroll', function() {
+                    if (window.scrollY > 20) {
+                        navbar.classList.add('scrolled');
+                    } else {
+                        navbar.classList.remove('scrolled');
+                    }
+                });
+            }
+        });
+    </script>
+    {% endblock extra_js %}
+</body>
+</html>

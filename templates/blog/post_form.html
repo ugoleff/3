@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% load crispy_forms_tags %}
+
+{% block title %}{{ page_title|default:"Форма поста" }}{% endblock title %}
+
+{% block page_title %}{{ page_title|default:"Работа с постом" }}{% endblock page_title %}
+{% block page_subtitle %}Заполните все необходимые поля для публикации или редактирования вашего поста.{% endblock page_subtitle %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8 col-xl-7"> {# Centered column, slightly narrower on XL screens for better form readability #}
+        <div class="card"> 
+            {% if form_title %}
+            <div class="card-header">
+                <h2 class="h5 mb-0">{{ form_title }}</h2> {# Using h5 for card title as h1 is in page_header #}
+            </div>
+            {% endif %}
+            <div class="card-body p-lg-4"> {# Slightly more padding on larger screens #}
+                <form method="post" novalidate>
+                    {% csrf_token %}
+                    {{ form.media }} {# For any media like JS/CSS needed by widgets #}
+                    
+                    {% comment %}
+                        Applying crispy forms. Ensure your crispy_forms_template_pack is set to
+                        'bootstrap5' in settings.py for optimal styling with this theme.
+                        CRISPY_ALLOWED_TEMPLATE_PACKS = "bootstrap5"
+                        CRISPY_TEMPLATE_PACK = "bootstrap5"
+                    {% endcomment %}
+                    {{ form|crispy }}
+                    
+                    <div class="mt-4 pt-2">
+                        <button type="submit" class="btn btn-primary btn-lg w-100">
+                            <i class="bi bi-check-circle-fill me-2"></i>{{ submit_button_text|default:'Сохранить изменения' }}
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock content %}

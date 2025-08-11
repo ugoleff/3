@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% load crispy_forms_tags %}
+
+{% block title %}Вход в систему{% endblock title %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h2 class="card-title text-center">Вход в систему</h2>
+            </div>
+            <div class="card-body">
+                {% if form.errors %}
+                    <div class="alert alert-danger" role="alert">
+                        Ваше имя пользователя и пароль не совпадают. Пожалуйста, попробуйте еще раз.
+                    </div>
+                {% endif %}
+
+                <form method="post" action="{% url 'login' %}">
+                    {% csrf_token %}
+                    {{ form|crispy }}
+                    <input type="hidden" name="next" value="{{ next }}" />
+                    <button type="submit" class="btn btn-primary w-100 mt-3">Войти</button>
+                </form>
+            </div>
+            <div class="card-footer text-center">
+                <small class="text-muted">
+                    <a href="{% url 'password_reset' %}">Забыли пароль?</a>
+                </small>
+                <br>
+                <small class="text-muted">
+                    Нет аккаунта? <a href="{% url 'blog:register' %}">Зарегистрироваться</a>
+                </small>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock content %} 
